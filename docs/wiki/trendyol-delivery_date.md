@@ -1,26 +1,31 @@
 # Teslimat Tarihi ve Kargo Süresi
 
-Retrieves the estimated delivery date range and cargo/shipping options for a specific product listing. The response lists one delivery entry per merchant/listing that sells the product, including delivery windows, cargo company, and fast-delivery flags.
+Retrieves the estimated delivery date range, shipping/cargo details and fast-delivery options for a specific product listing. The endpoint was updated to **v2**: the response is now a flat, UI-oriented object (shipping badge, localized date texts, delivery-at-door info) with a separate `otherListings` array containing the per-listing delivery windows.
 
 ## Endpoint
 
 ```
-GET https://apigw.trendyol.com/discovery-storefront-trproductgw-service/api/delivery-date-content/delivery-date/{contentId}/itemNumber/{itemNumber}
+GET https://apigw.trendyol.com/discovery-storefront-trproductgw-service/api/delivery-date-content/v2/delivery-date/{contentId}/itemNumber/{itemNumber}
 ```
+
+> Note: the old non-versioned path `/api/delivery-date-content/delivery-date/{contentId}/itemNumber/{itemNumber}` now returns `404 Cannot GET`.
 
 ## Path Parameters
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
-| `contentId` | number | Yes | The unique product identifier (e.g. `1081766367`). |
-| `itemNumber` | number | Yes | The item number of the specific merchant listing (e.g. `1494882815`). |
+| `contentId` | number | Yes | The unique product identifier (e.g. `746559802`). |
+| `itemNumber` | number | Yes | The item number of the specific merchant listing (e.g. `982831250`). |
 
 ## Query Parameters
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
-| `winnerListingId` | string | Yes | The winning listing id (e.g. `e6e8fd8c3d61815b470afae19defb73a`). Typically the currently displayed merchant listing. |
-| `channelId` | number | Yes | The sales channel identifier. Use `1` for the web channel. |
+| `winnerListingId` | string | NO | The winning listing id (e.g. `130225b2c2baaf9a95edd65ee167a1c3`). Typically the currently displayed merchant listing; selects which listing the `shipping`, `estimated` and `atDoor` blocks describe. |
+| `channelId` | number | NO | The sales channel identifier. Use `1` for the web channel. |
+| `userCityId` | number | NO | The user's city ID (e.g. `133` for Istanbul). |
+| `userDistrictId` | number | NO | The user's town/district ID (e.g. `1140`). |
+| `locationSource` | string | NO | Source of the user location info (e.g. `localStorage`). When the location parameters are supplied, the response can include location-dependent extras such as `atDoor.cargoLogo`. |
 
 ## Request Headers
 
@@ -30,27 +35,47 @@ Tested successfully with plain `requests` using the same header set as other sto
 
 Top-level wrapper: `{ "isSuccess", "statusCode", "result" }`. The `result` object contains:
 
-- **`deliveryTimeZone`** - string, e.g. `Europe/Istanbul`.
+- **`timeZone`** - string, e.g. `Europe/Istanbul`.
 
-- **`deliveryDates`** - array of delivery entries, one per listing/merchant. Each entry has:
-    - `deliveryStartDate` / `deliveryEndDate` - ISO-8601 delivery window (inclusive).
-    - `cargoStartDate` - when the cargo company is expected to pick up.
+- **`listingId`** - string; the listing id the response describes (matches `winnerListingId` when supplied).
+
+- **`shipping`** - shipping info for the listing:
+    - `variant` - shipping variant, e.g. `tomorrow-shipping`.
+    - `i18nKey` - translation key for the variant, e.g. `delivery-options.tomorrow-shipping`.
+    - `cutoffAt` - ISO-8601 UTC timestamp of the order cutoff (e.g. `2026-12-22T21:00:00.000Z`).
+
+- **`estimated`** - estimated delivery date range as localized text:
+    - `dateText` - e.g. `23 - 25 Aralık`.
+
+- **`badge`** - shipment badge (can be `null`):
+    - `stampType` - e.g. `tomorrowShipment`.
+
+- **`atDoor`** - delivery-at-door estimate:
+    - `i18nKey` - e.g. `estimated-delivery-date-format`.
+    - `dateText` - localized date, e.g. `25 Aralık Cuma`.
+    - `cargoLogo` - optional cargo company logo URL (returned when location params are sent).
+
+- **`otherListings`** - array of delivery entries, one per listing/merchant. Each entry has:
     - `listingId` - the merchant listing id this entry belongs to.
-    - `cargoCompanies` - array of cargo company names (empty on some products).
-    - `sourceFastDeliveryOptions` / `fastDeliveryOptions` - array of `{ type, dailyCutoffHour }` (e.g. `TOMORROW_SHIPPING`).
-    - `shipmentAddressId` - internal shipment address id.
-    - `cargoRemainingDays` - days until cargo handoff.
-    - `agreedDeliveryDays` - agreed deadline in days.
-    - `rushDeliveryDuration` - rush delivery hours (e.g. `24`).
-    - `campaignId` - campaign id this listing belongs to.
+    - `agreedDeliveryDays` - agreed delivery deadline in days.
     - `isLocalDelivery` - whether local delivery is available.
+    - `deliveryStartDate` / `deliveryEndDate` - ISO-8601 delivery window (inclusive).
+    - `fastDeliveryOptions` - array of `{ type, dailyCutoffHour }` (e.g. `TOMORROW_SHIPPING`).
+    - `cargoRemainingDays` - days until cargo handoff.
+    - `rushDeliveryDuration` - rush delivery duration in hours (e.g. `24`).
+
+- **`sameDayDelivery`** - same-day delivery info, or `null` when unavailable.
+
+- **`isLocalDelivery`** - boolean; whether local delivery is available for the selected listing.
+
+> Fields from the old v1 response (`deliveryTimeZone`, `deliveryDates`, `cargoStartDate`, `cargoCompanies`, `campaignId`, `shipmentAddressId`) are no longer returned. Note that per-listing entries no longer contain `cargoStartDate` / `cargoCompanies`; cargo information is now represented by `shipping` and optional `atDoor.cargoLogo`.
 
 ## Example
 
 **Request:**
 
 ```
-GET https://apigw.trendyol.com/discovery-storefront-trproductgw-service/api/delivery-date-content/delivery-date/1081766367/itemNumber/1494882815?winnerListingId=e6e8fd8c3d61815b470afae19defb73a&channelId=1
+GET https://apigw.trendyol.com/discovery-storefront-trproductgw-service/api/delivery-date-content/v2/delivery-date/746559802/itemNumber/982831250?winnerListingId=130225b2c2baaf9a95edd65ee167a1c3&channelId=1&userCityId=133&userDistrictId=1140&locationSource=localStorage
 ```
 
 **Response (excerpt):**
@@ -60,21 +85,48 @@ GET https://apigw.trendyol.com/discovery-storefront-trproductgw-service/api/deli
   "isSuccess": true,
   "statusCode": 200,
   "result": {
-    "deliveryTimeZone": "Europe/Istanbul",
-    "deliveryDates": [
+    "timeZone": "Europe/Istanbul",
+    "listingId": "130225b2c2baaf9a95edd65ee167a1c3",
+    "shipping": {
+      "variant": "tomorrow-shipping",
+      "i18nKey": "delivery-options.tomorrow-shipping",
+      "cutoffAt": "2026-12-22T21:00:00.000Z"
+    },
+    "estimated": {
+      "dateText": "23 - 25 Aralık"
+    },
+    "badge": {
+      "stampType": "tomorrowShipment"
+    },
+    "atDoor": {
+      "i18nKey": "estimated-delivery-date-format",
+      "dateText": "25 Aralık Cuma",
+      "cargoLogo": "https://cdn.dsmcdn.com/indexing-sticker-stamp/venus/95459c58-342b-4f21-b83e-fd3a3c8b94d6.png"
+    },
+    "otherListings": [
       {
-        "deliveryStartDate": "2026-09-01T19:43:26",
-        "deliveryEndDate": "2026-09-04T19:43:26",
-        "cargoStartDate": "2026-09-01T23:59:00",
-        "listingId": "e6e8fd8c3d61815b470afae19defb73a",
-        "cargoCompanies": [],
+        "listingId": "130225b2c2baaf9a95edd65ee167a1c3",
+        "agreedDeliveryDays": 0,
+        "isLocalDelivery": true,
+        "deliveryStartDate": "2026-12-23T23:56:35",
+        "deliveryEndDate": "2026-12-25T23:56:35",
         "fastDeliveryOptions": [{ "type": "TOMORROW_SHIPPING", "dailyCutoffHour": "00:00" }],
         "cargoRemainingDays": 1,
-        "agreedDeliveryDays": 1,
-        "rushDeliveryDuration": 24,
-        "isLocalDelivery": true
+        "rushDeliveryDuration": 24
+      },
+      {
+        "listingId": "1cdbcd71634a907cd6625f1361a975ad",
+        "agreedDeliveryDays": 0,
+        "isLocalDelivery": true,
+        "deliveryStartDate": "2026-12-23T23:56:35",
+        "deliveryEndDate": "2026-12-25T23:56:35",
+        "fastDeliveryOptions": [{ "type": "TOMORROW_SHIPPING", "dailyCutoffHour": "00:00" }],
+        "cargoRemainingDays": 1,
+        "rushDeliveryDuration": 24
       }
-    ]
+    ],
+    "sameDayDelivery": null,
+    "isLocalDelivery": true
   }
 }
 ```

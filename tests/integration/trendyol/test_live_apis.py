@@ -75,10 +75,11 @@ def test_real_delivery_date_api(live_ids):
     assert data is not None
     assert data.get("isSuccess") is True
     result = data.get("result", {})
-    assert "deliveryDates" in result
-    assert isinstance(result["deliveryDates"], list)
-    assert len(result["deliveryDates"]) > 0
-    first = result["deliveryDates"][0]
+    assert "timeZone" in result
+    assert "otherListings" in result
+    assert isinstance(result["otherListings"], list)
+    assert len(result["otherListings"]) > 0
+    first = result["otherListings"][0]
     assert "deliveryStartDate" in first
     assert "deliveryEndDate" in first
 

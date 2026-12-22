@@ -702,10 +702,20 @@
     ],
     "api_data": {
       "delivery": {
-        "delivery_start": "2026-09-05T20:36:06",
-        "delivery_end": "2026-09-09T20:36:06",
-        "cargo_start": "2026-09-05T23:59:00",
-        "cargo_companies": []
+        "delivery_start": "2026-12-23T23:56:35",
+        "delivery_end": "2026-12-25T23:56:35",
+        "is_local_delivery": true,
+        "estimated_delivery": "23 - 25 Aralık",
+        "delivery_at_door": "25 Aralık Cuma",
+        "shipping_variant": "tomorrow-shipping",
+        "shipping_cutoff": "2026-12-22T21:00:00.000Z",
+        "badge": "tomorrowShipment",
+        "fast_delivery_options": [
+          {
+            "type": "TOMORROW_SHIPPING",
+            "dailyCutoffHour": "00:00"
+          }
+        ]
       },
       "merchant_questions": {
         "total": 2,

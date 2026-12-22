@@ -86,7 +86,7 @@ def get_reviews_from_api(product_id, page=0, page_size=5):
 def get_delivery_date_from_api(content_id, item_number, winner_listing_id):
     # Fetch delivery dates and shipping info via delivery-date-content API
     try:
-        url = f"https://apigw.trendyol.com/discovery-storefront-trproductgw-service/api/delivery-date-content/delivery-date/{content_id}/itemNumber/{item_number}"
+        url = f"https://apigw.trendyol.com/discovery-storefront-trproductgw-service/api/delivery-date-content/v2/delivery-date/{content_id}/itemNumber/{item_number}"
         params = {"winnerListingId": winner_listing_id, "channelId": "1"}
         response = requests.get(
             url, params=params, headers=get_common_api_headers(), timeout=20

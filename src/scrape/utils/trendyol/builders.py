@@ -189,16 +189,40 @@ def _build_delivery(product_data, shared_props):
     result = data.get("result")
     if not isinstance(result, dict):
         return None
-    dates = result.get("deliveryDates")
-    if not isinstance(dates, list) or not dates:
+    listings = result.get("otherListings")
+    if not isinstance(listings, list) or not listings:
         return None
-    entry = dates[0]
+    selected_id = result.get("listingId")
+    entry = next(
+        (
+            item
+            for item in listings
+            if isinstance(item, dict) and item.get("listingId") == selected_id
+        ),
+        listings[0],
+    )
+    if not isinstance(entry, dict):
+        return None
     out = {
         "delivery_start": entry.get("deliveryStartDate"),
         "delivery_end": entry.get("deliveryEndDate"),
-        "cargo_start": entry.get("cargoStartDate"),
-        "cargo_companies": entry.get("cargoCompanies") or [],
+        "is_local_delivery": entry.get("isLocalDelivery"),
     }
+    estimated = result.get("estimated")
+    if isinstance(estimated, dict):
+        out["estimated_delivery"] = estimated.get("dateText")
+    at_door = result.get("atDoor")
+    if isinstance(at_door, dict):
+        out["delivery_at_door"] = at_door.get("dateText")
+        if at_door.get("cargoLogo"):
+            out["cargo_logo"] = at_door["cargoLogo"]
+    shipping = result.get("shipping")
+    if isinstance(shipping, dict):
+        out["shipping_variant"] = shipping.get("variant")
+        out["shipping_cutoff"] = shipping.get("cutoffAt")
+    badge = result.get("badge")
+    if isinstance(badge, dict):
+        out["badge"] = badge.get("stampType")
     out = {k: v for k, v in out.items() if v is not None}
     fast = entry.get("fastDeliveryOptions")
     if isinstance(fast, list) and fast:

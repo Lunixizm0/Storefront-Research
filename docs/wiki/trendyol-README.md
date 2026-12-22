@@ -34,7 +34,7 @@ All 18 endpoints work with plain `requests`/curl when using the header combinati
 | --- | --- | --- | --- |
 | 1 | [`review-read/product-reviews/detailed`](trendyol-review_read) `/review-read/product-reviews/detailed` | Reviews + AI summary | `contentId`, `page`, `pageSize`, `channelId` |
 | 2 | [`component-read/component/{id}`](trendyol-component_data) `/component-read/component/{id}` | Description | `componentId`, `channelId` |
-| 3 | [`delivery-date-content/delivery-date/{contentId}/itemNumber/{itemNo}`](trendyol-delivery_date) `/delivery-date-content/delivery-date/{contentId}/itemNumber/{itemNo}` | Delivery | `contentId`, `itemNumber`, `winnerListingId`, `channelId` |
+| 3 | [`delivery-date-content/v2/delivery-date/{contentId}/itemNumber/{itemNo}`](trendyol-delivery_date) `/delivery-date-content/v2/delivery-date/{contentId}/itemNumber/{itemNo}` | Delivery | `contentId`, `itemNumber`, `winnerListingId`, `channelId`, `userCityId`, `userDistrictId`, `locationSource` |
 | 4 | [`installment/`](trendyol-installment) `/installment/` | Installments | `amount`, `totalAmount`, `categoryId`, `categoryIds`, `codEligible`, `clientPage`, `isUserTyPlusActive`, `groupTagIds`, `channelId` |
 | 5 | [`merchant-questions/content/{id}/answered`](trendyol-merchant_questions) `/merchant-questions/content/{id}/answered` | Q&A | `contentId`, `fulfilmentType`, `excludeTag`, `page`, `size`, `isMobile`, `channelId` |
 | 6 | [`merchant-questions/seller-acceptance`](trendyol-seller_acceptance) `/merchant-questions/seller-acceptance` | Question acceptance | `sellerId`, `isMobile`, `channelId` |
